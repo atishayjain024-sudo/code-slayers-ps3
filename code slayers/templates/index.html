@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Digital Declutter Agent - Clean, organize, and manage your files with ease">
+    <title>Digital Declutter Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><span class="material-icons-round">auto_fix_high</span></div>
+            <div class="brand-text"><h1>Declutter</h1><span class="brand-sub">Agent</span></div>
+        </div>
+        <div class="nav-section">
+            <span class="nav-label">OVERVIEW</span>
+            <a href="#" class="nav-item active" data-view="dashboard" id="nav-dashboard"><span class="material-icons-round">dashboard</span><span>Dashboard</span></a>
+            <a href="#" class="nav-item" data-view="browser" id="nav-browser"><span class="material-icons-round">folder_open</span><span>File Browser</span></a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-label">OPERATIONS</span>
+            <a href="#" class="nav-item" data-view="duplicates" id="nav-duplicates"><span class="material-icons-round">file_copy</span><span>Duplicates</span></a>
+            <a href="#" class="nav-item" data-view="junk" id="nav-junk"><span class="material-icons-round">delete_sweep</span><span>Junk Files</span></a>
+            <a href="#" class="nav-item" data-view="corrupted" id="nav-corrupted"><span class="material-icons-round">broken_image</span><span>Corrupted</span></a>
+            <a href="#" class="nav-item" data-view="organize" id="nav-organize"><span class="material-icons-round">auto_awesome</span><span>Organize</span></a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-label">MANAGEMENT</span>
+            <a href="#" class="nav-item" data-view="trash" id="nav-trash"><span class="material-icons-round">restore_from_trash</span><span>Trash / Restore</span></a>
+            <a href="#" class="nav-item" data-view="logs" id="nav-logs"><span class="material-icons-round">receipt_long</span><span>Activity Logs</span></a>
+        </div>
+        <div class="sidebar-footer"><div class="system-info" id="system-info"><span class="material-icons-round">computer</span><span id="hostname">Loading...</span></div></div>
+    </nav>
+    <main class="main-content" id="main-content">
+        <header class="topbar" id="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menu-toggle"><span class="material-icons-round">menu</span></button>
+                <div class="breadcrumb" id="breadcrumb"><span class="material-icons-round">home</span><span>Dashboard</span></div>
+            </div>
+            <div class="topbar-right">
+                <div class="storage-pill" id="storage-pill"><span class="material-icons-round">storage</span><span id="total-storage">--</span></div>
+                <div class="status-dot online" id="status-dot"></div>
+            </div>
+        </header>
+        <div class="content-area" id="content-area">
+            <!-- DASHBOARD -->
+            <div class="view active" id="view-dashboard">
+                <div class="view-header"><h2>System Overview</h2><button class="btn btn-outline" onclick="Dashboard.refresh()"><span class="material-icons-round">refresh</span> Refresh</button></div>
+                <div class="stats-row" id="dashboard-stats">
+                    <div class="stat-card gradient-blue"><span class="material-icons-round">hard_drive</span><div class="stat-info"><span class="stat-value" id="stat-total-storage">--</span><span class="stat-label">Total Storage</span></div></div>
+                    <div class="stat-card gradient-purple"><span class="material-icons-round">pie_chart</span><div class="stat-info"><span class="stat-value" id="stat-used">--</span><span class="stat-label">Used Space</span></div></div>
+                    <div class="stat-card gradient-green"><span class="material-icons-round">cloud_done</span><div class="stat-info"><span class="stat-value" id="stat-free">--</span><span class="stat-label">Free Space</span></div></div>
+                    <div class="stat-card gradient-orange"><span class="material-icons-round">restore_from_trash</span><div class="stat-info"><span class="stat-value" id="stat-trash">--</span><span class="stat-label">In Trash</span></div></div>
+                </div>
+                <div class="grid-2col">
+                    <div class="card"><h3 class="card-title"><span class="material-icons-round">dns</span>Drive Overview</h3><div id="drives-list" class="drives-list"><div class="loading-spinner"></div></div></div>
+                    <div class="card"><h3 class="card-title"><span class="material-icons-round">history</span>Recent Activity</h3><div id="recent-activity" class="recent-activity"><div class="empty-state"><span class="material-icons-round">event_note</span><p>No recent activity</p></div></div></div>
+                </div>
+            </div>
+            <!-- FILE BROWSER -->
+            <div class="view" id="view-browser">
+                <div class="view-header"><h2>File Browser</h2><div class="header-actions"><button class="btn btn-outline" onclick="Browser.goUp()"><span class="material-icons-round">arrow_upward</span> Up</button></div></div>
+                <div class="path-bar"><span class="material-icons-round">folder</span><input type="text" id="path-input" class="path-input" placeholder="Enter path (e.g. C:/Users)" value=""><button class="btn btn-primary btn-sm" onclick="Browser.navigate()"><span class="material-icons-round">arrow_forward</span> Go</button></div>
+                <div class="quick-drives" id="quick-drives"></div>
+                <div class="browser-toolbar">
+                    <label class="checkbox-label"><input type="checkbox" id="select-all-files" onchange="Browser.toggleSelectAll()"><span>Select All</span></label>
+                    <div class="toolbar-actions" id="browser-actions" style="display:none;">
+                        <button class="btn btn-danger btn-sm" onclick="Browser.deleteSelected()"><span class="material-icons-round">delete</span> Delete Selected</button>
+                        <button class="btn btn-accent btn-sm" onclick="Browser.organizeSelected()"><span class="material-icons-round">auto_awesome</span> Organize</button>
+                    </div>
+                    <span class="file-count" id="file-count"></span>
+                </div>
+                <div class="file-list" id="file-list"><div class="empty-state"><span class="material-icons-round">search</span><p>Select a drive or enter a path to browse files</p></div></div>
+            </div>
+            <!-- DUPLICATES -->
+            <div class="view" id="view-duplicates">
+                <div class="view-header"><h2>Duplicate Files</h2></div>
+                <div class="scan-controls"><div class="path-bar"><span class="material-icons-round">folder_open</span><input type="text" id="dup-path" class="path-input" placeholder="Path to scan for duplicates..."><label class="checkbox-label"><input type="checkbox" id="dup-recursive" checked><span>Recursive</span></label><button class="btn btn-primary" onclick="Operations.scanDuplicates()" id="btn-scan-dup"><span class="material-icons-round">search</span> Scan</button></div></div>
+                <div id="dup-stats" class="scan-stats" style="display:none;"></div>
+                <div id="dup-results" class="scan-results"><div class="empty-state"><span class="material-icons-round">file_copy</span><p>Enter a folder path and scan for duplicate files</p></div></div>
+            </div>
+            <!-- JUNK FILES -->
+            <div class="view" id="view-junk">
+                <div class="view-header"><h2>Junk Files</h2></div>
+                <div class="scan-controls"><div class="path-bar"><span class="material-icons-round">folder_open</span><input type="text" id="junk-path" class="path-input" placeholder="Path to scan for junk files..."><label class="checkbox-label" title="Days since last access"><span>Threshold:</span><input type="number" id="junk-days" class="num-input" value="90" min="1" max="3650"><span>days</span></label><button class="btn btn-primary" onclick="Operations.scanJunk()" id="btn-scan-junk"><span class="material-icons-round">search</span> Scan</button></div></div>
+                <div id="junk-stats" class="scan-stats" style="display:none;"></div>
+                <div id="junk-results" class="scan-results"><div class="empty-state"><span class="material-icons-round">delete_sweep</span><p>Enter a folder path and scan for old/temporary files</p></div></div>
+            </div>
+            <!-- CORRUPTED -->
+            <div class="view" id="view-corrupted">
+                <div class="view-header"><h2>Corrupted Files</h2></div>
+                <div class="scan-controls"><div class="path-bar"><span class="material-icons-round">folder_open</span><input type="text" id="corr-path" class="path-input" placeholder="Path to scan for corrupted files..."><button class="btn btn-primary" onclick="Operations.scanCorrupted()" id="btn-scan-corr"><span class="material-icons-round">search</span> Scan</button></div></div>
+                <div id="corr-stats" class="scan-stats" style="display:none;"></div>
+                <div id="corr-results" class="scan-results"><div class="empty-state"><span class="material-icons-round">broken_image</span><p>Enter a folder path and scan for corrupted files</p></div></div>
+            </div>
+            <!-- ORGANIZE -->
+            <div class="view" id="view-organize">
+                <div class="view-header"><h2>Organize Files</h2></div>
+                <div class="scan-controls"><div class="path-bar"><span class="material-icons-round">folder_open</span><input type="text" id="org-path" class="path-input" placeholder="Folder to organize..."><select id="org-method" class="select-input"><option value="type">By File Type</option><option value="date">By Date</option><option value="usage">By Usage</option></select><button class="btn btn-accent" onclick="Operations.previewOrganize()" id="btn-preview-org"><span class="material-icons-round">preview</span> Preview</button><button class="btn btn-primary" onclick="Operations.executeOrganize()" id="btn-exec-org" style="display:none;"><span class="material-icons-round">play_arrow</span> Execute</button></div></div>
+                <div id="org-results" class="scan-results"><div class="empty-state"><span class="material-icons-round">auto_awesome</span><p>Select a folder and preview how files will be organized</p></div></div>
+            </div>
+            <!-- TRASH -->
+            <div class="view" id="view-trash">
+                <div class="view-header"><h2>Trash / Restore</h2><div class="header-actions"><button class="btn btn-outline" onclick="Trash.refresh()"><span class="material-icons-round">refresh</span> Refresh</button><button class="btn btn-primary" onclick="Trash.restoreAll()" id="btn-restore-all" style="display:none;"><span class="material-icons-round">restore</span> Restore All</button></div></div>
+                <div id="trash-stats" class="scan-stats" style="display:none;"></div>
+                <div id="trash-list" class="scan-results"><div class="empty-state"><span class="material-icons-round">delete_outline</span><p>Trash is empty. Deleted files will appear here.</p></div></div>
+            </div>
+            <!-- LOGS -->
+            <div class="view" id="view-logs">
+                <div class="view-header"><h2>Activity Logs</h2><div class="header-actions"><button class="btn btn-outline" onclick="Logs.refresh()"><span class="material-icons-round">refresh</span> Refresh</button><button class="btn btn-danger btn-sm" onclick="Logs.clearAll()"><span class="material-icons-round">delete_forever</span> Clear All</button></div></div>
+                <div id="logs-list" class="logs-container"><div class="empty-state"><span class="material-icons-round">receipt_long</span><p>No activity logs yet. Operations will be logged here.</p></div></div>
+            </div>
+        </div>
+    </main>
+    <div class="toast-container" id="toast-container"></div>
+    <div class="loading-overlay" id="loading-overlay" style="display:none;"><div class="loading-content"><div class="loader"></div><p id="loading-text">Processing...</p></div></div>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/browser.js"></script>
+    <script src="/static/js/operations.js"></script>
+    <script src="/static/js/trash.js"></script>
+    <script src="/static/js/logs.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
